@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LG헬로비전 통신비 비교 견적 시스템</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+font-family:'Noto Sans KR',sans-serif;
+margin:0;
+background:#f4f6fa;
+color:#222;
+}
+
+.header{
+background:#e60023;
+color:white;
+text-align:center;
+padding:14px;
+font-weight:600;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:14px;
+box-shadow:0 8px 20px rgba(0,0,0,0.08);
+margin-bottom:20px;
+}
+
+.cardTitle{
+font-size:18px;
+font-weight:700;
+margin-bottom:12px;
+}
+
+/* 입력폼 */
+
+.inputGrid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+}
+
+.inputGroup{
+display:flex;
+flex-direction:column;
+}
+
+.inputGroup label{
+font-size:13px;
+color:#666;
+margin-bottom:4px;
+}
+
+.inputGroup input{
+padding:10px;
+border:1px solid #ddd;
+border-radius:8px;
+}
+
+/* 테이블 */
+
+.compareTable{
+width:100%;
+border-collapse:collapse;
+}
+
+.compareTable th{
+background:#1f3a5f;
+color:white;
+padding:10px;
+font-size:14px;
+}
+
+.compareTable td{
+border:1px solid #ddd;
+padding:10px;
+text-align:center;
+}
+
+.compareTable input{
+width:100%;
+padding:8px;
+border:1px solid #ccc;
+border-radius:6px;
+}
+
+.lgCol{
+background:#fff3f4;
+border-left:4px solid #e60023;
+border-right:4px solid #e60023;
+font-weight:600;
+}
+
+/* 버튼 */
+
+.btnArea{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+.btn{
+flex:1;
+padding:14px;
+border:none;
+border-radius:10px;
+font-size:15px;
+font-weight:600;
+cursor:pointer;
+}
+
+.primary{background:#1f77b4;color:white;}
+.success{background:#2fb344;color:white;}
+
+/* 견적서 */
+
+.quote{
+width:210mm;
+min-height:297mm;
+background:white;
+margin:40px auto;
+padding:40px;
+}
+
+.quoteHeader{
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:3px solid #e60023;
+padding-bottom:12px;
+}
+
+.logo{height:50px}
+
+.priceBox{
+background:#0b1a33;
+color:white;
+padding:18px;
+border-radius:10px;
+margin-top:20px;
+}
+
+.priceRow{
+display:flex;
+justify-content:space-between;
+font-size:18px;
+}
+
+.savingBox{
+margin-top:25px;
+background:#fff1f1;
+border:3px solid #ff3b3b;
+border-radius:14px;
+padding:25px;
+text-align:center;
+}
+
+.savingTitle{
+font-size:24px;
+font-weight:bold;
+}
+
+.savingRow{
+font-size:20px;
+margin-top:10px;
+}
+
+.savingRow span{
+font-size:30px;
+font-weight:bold;
+color:#e60023;
+}
+
+.noticeBox{
+margin-top:30px;
+background:#f1f3f6;
+padding:18px;
+border-radius:10px;
+font-size:14px;
+}
+
+/* ===== 모바일 완전 대응 ===== */
+
+@media(max-width:768px){
+
+.container{padding:14px}
+
+.inputGrid{
+grid-template-columns:1fr;
+}
+
+.btnArea{
+flex-direction:column;
+}
+
+.quote{
+width:100%;
+margin-top:20px;
+padding:20px;
+}
+
+/* 테이블을 카드형으로 변환 */
+
+.compareTable thead{
+display:none;
+}
+
+.compareTable,
+.compareTable tbody,
+.compareTable tr,
+.compareTable td{
+display:block;
+width:100%;
+}
+
+.compareTable tr{
+background:white;
+border:1px solid #ddd;
+border-radius:10px;
+margin-bottom:10px;
+padding:10px;
+}
+
+.compareTable td{
+border:none;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:8px 6px;
+}
+
+.compareTable td::before{
+font-weight:600;
+color:#555;
+}
+
+.compareTable tr td:nth-child(1)::before{content:"항목";}
+.compareTable tr td:nth-child(2)::before{content:"타 통신사";}
+.compareTable tr td:nth-child(3)::before{content:"LG헬로비전";}
+
+.compareTable input{
+width:120px;
+}
+
+.logo{height:38px}
+
+.savingRow span{font-size:24px}
+
+}
+
+@media print{
+.header,.btnArea{display:none}
+}
+
+</style>
+
+<script>
+
+function calc(){
+
+let a_fee=Number(a_fee_i.value||0)
+let b_fee=Number(b_fee_i.value||0)
+
+let a_gift=Number(a_gift_i.value||0)
+let b_gift=Number(b_gift_i.value||0)
+
+let a_free=Number(a_free_i.value||0)
+let b_free=Number(b_free_i.value||0)
+
+let contract=36
+
+let a_total=(a_fee*contract)-a_gift-(a_free*a_fee)
+let b_total=(b_fee*contract)-b_gift-(b_free*b_fee)
+
+let a_avg=Math.round(a_total/contract)
+let b_avg=Math.round(b_total/contract)
+
+a_total_v.innerText=a_total.toLocaleString()
+b_total_v.innerText=b_total.toLocaleString()
+
+a_avg_v.innerText=a_avg.toLocaleString()
+b_avg_v.innerText=b_avg.toLocaleString()
+
+}
+
+function makeQuote(){
+
+q_receiver.innerText=receiver.value+" 님"
+quote_date.innerText=date.value
+q_manager.innerText=manager.value
+q_phone.innerText=phone.value
+
+qa_fee.innerText=a_fee_i.value
+qb_fee.innerText=b_fee_i.value
+
+qa_gift.innerText=a_gift_i.value
+qb_gift.innerText=b_gift_i.value
+
+qa_free.innerText=a_free_i.value
+qb_free.innerText=b_free_i.value
+
+qa_total.innerText=a_total_v.innerText
+qb_total.innerText=b_total_v.innerText
+
+qa_avg.innerText=a_avg_v.innerText
+qb_avg.innerText=b_avg_v.innerText
+
+qa_avg_box.innerText=a_avg_v.innerText+" 원"
+qb_avg_box.innerText=b_avg_v.innerText+" 원"
+
+let save_month=Number(a_avg_v.innerText.replace(/,/g,''))-Number(b_avg_v.innerText.replace(/,/g,''))
+let save_total=save_month*36
+
+save_month_v.innerText=save_month.toLocaleString()+" 원"
+save_total_v.innerText=save_total.toLocaleString()+" 원"
+
+}
+
+function downloadImage(){
+
+html2canvas(document.querySelector("#quote"),{scale:4}).then(canvas=>{
+
+let link=document.createElement("a")
+link.download="견적서.png"
+link.href=canvas.toDataURL()
+link.click()
+
+})
+
+}
+
+async function downloadPDF(){
+
+const {jsPDF}=window.jspdf
+
+html2canvas(document.querySelector("#quote"),{scale:4}).then(canvas=>{
+
+let img=canvas.toDataURL("image/png")
+let pdf=new jsPDF("p","mm","a4")
+
+pdf.addImage(img,'PNG',0,0,210,297)
+pdf.save("LG헬로비전견적서.pdf")
+
+})
+
+}
+
+window.onload=function(){
+let today=new Date().toISOString().substring(0,10)
+date.value=today
+}
+
+</script>
+
+</head>
+
+<body>
+
+<div class="header">LG헬로비전 통신비 비교 견적 시스템</div>
+
+<div class="container">
+
+<div class="card">
+
+<div class="cardTitle">견적 정보 입력</div>
+
+<div class="inputGrid">
+
+<div class="inputGroup">
+<label>수신인</label>
+<input id="receiver">
+</div>
+
+<div class="inputGroup">
+<label>견적일</label>
+<input id="date" type="date">
+</div>
+
+<div class="inputGroup">
+<label>담당자</label>
+<input id="manager">
+</div>
+
+<div class="inputGroup">
+<label>연락처</label>
+<input id="phone">
+</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="cardTitle">통신비 비교 입력</div>
+
+<table class="compareTable">
+
+<thead>
+<tr>
+<th>항목</th>
+<th>타 통신사</th>
+<th>LG헬로비전</th>
+</tr>
+</thead>
+
+<tbody>
+
+<tr>
+<td>월요금</td>
+<td><input id="a_fee_i" type="number" oninput="calc()"></td>
+<td class="lgCol"><input id="b_fee_i" type="number" oninput="calc()"></td>
+</tr>
+
+<tr>
+<td>사은품</td>
+<td><input id="a_gift_i" type="number" oninput="calc()"></td>
+<td class="lgCol"><input id="b_gift_i" type="number" oninput="calc()"></td>
+</tr>
+
+<tr>
+<td>무료개월</td>
+<td><input id="a_free_i" type="number" oninput="calc()"></td>
+<td class="lgCol"><input id="b_free_i" type="number" oninput="calc()"></td>
+</tr>
+
+<tr>
+<td>36개월 총 부담금</td>
+<td id="a_total_v">0</td>
+<td id="b_total_v" class="lgCol">0</td>
+</tr>
+
+<tr>
+<td>월평균 요금</td>
+<td id="a_avg_v">0</td>
+<td id="b_avg_v" class="lgCol">0</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+<div class="btnArea">
+
+<button class="btn primary" onclick="makeQuote()">견적서 생성</button>
+<button class="btn success" onclick="downloadPDF()">PDF 다운로드</button>
+<button class="btn primary" onclick="downloadImage()">이미지 저장</button>
+
+</div>
+
+</div>
+
+<div id="quote" class="quote">
+
+<div class="quoteHeader">
+<h2>LG헬로비전 통신 서비스 견적서</h2>
+<img src="logo.png" class="logo">
+</div>
+
+<p style="margin-top:15px">
+귀사의 통신비 절감을 위한 LG헬로비전 서비스 제안드립니다.
+</p>
+
+<h3>수신 : <span id="q_receiver"></span></h3>
+
+<p>견적작성일 : <span id="quote_date"></span></p>
+<p>담당자 : <span id="q_manager"></span> / <span id="q_phone"></span></p>
+
+<table class="compareTable">
+
+<tbody>
+
+<tr>
+<td>월요금</td>
+<td id="qa_fee"></td>
+<td id="qb_fee" class="lgCol"></td>
+</tr>
+
+<tr>
+<td>사은품</td>
+<td id="qa_gift"></td>
+<td id="qb_gift" class="lgCol"></td>
+</tr>
+
+<tr>
+<td>무료개월</td>
+<td id="qa_free"></td>
+<td id="qb_free" class="lgCol"></td>
+</tr>
+
+<tr>
+<td>36개월 총 부담금</td>
+<td id="qa_total"></td>
+<td id="qb_total" class="lgCol"></td>
+</tr>
+
+<tr>
+<td>월평균 요금</td>
+<td id="qa_avg"></td>
+<td id="qb_avg" class="lgCol"></td>
+</tr>
+
+</tbody>
+
+</table>
+
+<div class="priceBox">
+
+<div class="priceRow">
+<span>타 통신사 월 평균</span>
+<span id="qa_avg_box"></span>
+</div>
+
+<div class="priceRow">
+<span>LG헬로비전 월 평균</span>
+<span id="qb_avg_box"></span>
+</div>
+
+</div>
+
+<div class="savingBox">
+
+<div class="savingTitle">LG헬로비전 이용 시 절감 금액</div>
+
+<div class="savingRow">
+월 절감 금액 <span id="save_month_v"></span>
+</div>
+
+<div class="savingRow">
+3년 총 절감 금액 <span id="save_total_v"></span>
+</div>
+
+</div>
+
+<div class="noticeBox">
+
+<b>[ 견적 및 계약 안내사항 ]</b>
+
+<ul>
+<li>본 견적은 3년 약정 기준입니다.</li>
+<li>설치비 및 초기 공사비 면제 조건입니다.</li>
+<li>제휴카드 사용 시 월 추가 할인 가능합니다.</li>
+<li>설치 진행 : 건물 실사 → 계약 → 공사 → 설치</li>
+</ul>
+
+</div>
+
+</div>
+
+</body>
+</html>
